@@ -1,0 +1,17 @@
+markup_exts:
+  - .md
+  - .docx
+  - .pdf
+
+image_exts:
+  - .png
+  - .jpg
+  - .jpeg
+  - .webp
+  - .gif
+  - .bmp
+  - .tif
+  - .tiff
+
+code_exts:
+  - .lua

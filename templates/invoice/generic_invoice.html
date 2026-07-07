@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ invoice_number }}</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            color: #202124;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+        .content {
+            flex: 1;
+            padding: 28px;
+        }
+        .header {
+            align-items: flex-start;
+            display: flex;
+            gap: 32px;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        .address {
+            font-size: 12px;
+            line-height: 1.45;
+            min-width: 50%;
+        }
+        .seller-line {
+            border-bottom: 1px solid #202124;
+            display: inline-block;
+            margin-bottom: 12px;
+            padding-bottom: 3px;
+        }
+        .invoice-info {
+            min-width: 210px;
+            text-align: right;
+        }
+        .invoice-info h2 {
+            font-size: 22px;
+            margin: 0 0 12px;
+        }
+        .invoice-info p {
+            margin: 4px 0;
+        }
+        .invoice-description,
+        .payment-instructions {
+            font-size: 13px;
+            line-height: 1.45;
+            margin: 0 0 18px;
+        }
+        table {
+            border-collapse: collapse;
+            font-size: 10px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #d7dce1;
+            padding: 8px;
+            text-align: right;
+        }
+        th {
+            background: #f4f6f8;
+            font-weight: 700;
+        }
+        td.description,
+        th.description {
+            text-align: left;
+        }
+        tfoot td {
+            border: none;
+        }
+        tfoot tr:first-child td {
+            border-top: 1px solid #d7dce1;
+        }
+        .footer {
+            border-top: 1px solid #d7dce1;
+            color: #4f5963;
+            font-size: 10px;
+            line-height: 1.45;
+            padding: 10px 28px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <div class="header">
+            <div class="address">
+                <div class="seller-line">
+                    {{ seller_name or "Seller" }}
+                    {% if seller_address_lines %} - {{ seller_address_lines | join(" - ") }}{% endif %}
+                </div>
+                <br>
+                <strong>{{ buyer_name or "Customer" }}</strong><br>
+                {% for line in buyer_address_lines %}
+                {{ line }}<br>
+                {% endfor %}
+            </div>
+            <div class="invoice-info">
+                <h2>Invoice {{ invoice_number }}</h2>
+                <p>Date: {{ invoice_date }}</p>
+                <p>Invoice no.: {{ invoice_number }}</p>
+                {% if buyer_customer_id %}
+                <p>Customer: {{ buyer_customer_id }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="invoice-description">
+            {{ service_intro or "Please find our invoice for the services rendered in the billing period" }}
+            {{ month }} {{ year }}.
+            {% if timesheet_note %}<br>{{ timesheet_note }}{% endif %}
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th class="description">Description</th>
+                    <th>Unit price ({{ currency }})</th>
+                    <th>Amount ({{ currency }})</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in line_items %}
+                <tr>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td class="description">{{ item.description }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.sum }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3"></td>
+                    <td>Subtotal:</td>
+                    <td>{{ total }}</td>
+                </tr>
+                {% if tax_rate and tax_amount %}
+                <tr>
+                    <td colspan="3"></td>
+                    <td>VAT {{ tax_rate }}:</td>
+                    <td>{{ tax_amount }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td colspan="3"></td>
+                    <td><strong>Total:</strong></td>
+                    <td><strong>{{ grand_total or total }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if reverse_charge_note %}
+        <p class="payment-instructions">{{ reverse_charge_note }}</p>
+        {% endif %}
+
+        {% if payment_terms %}
+        <p class="payment-instructions">{{ payment_terms }}</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        {% if seller_name %}{{ seller_name }}{% endif %}
+        {% if seller_contact %}{% if seller_name %} | {% endif %}{{ seller_contact }}{% endif %}
+        {% if seller_footer_lines %}
+        {% if seller_name or seller_contact %}<br>{% endif %}
+        {{ seller_footer_lines | join("<br>") }}
+        {% endif %}
+    </div>
+</body>
+</html>

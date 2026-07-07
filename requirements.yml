@@ -1,0 +1,41 @@
+name: spark
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  - pandoc
+  - numpy
+  - requests
+  - pydantic
+  - pyyaml
+  - python-dotenv
+  - sqlalchemy
+  - faiss-cpu
+  - pip:
+      - boto3
+      - psycopg[binary]
+      - fints==5.0.0
+      - fastapi
+      - fastmcp
+      - pexpect
+      - python-multipart
+      - uvicorn
+      - langchain
+      - langchain-core
+      - langchain-ollama
+      - langchain-openai
+      - langfuse
+      - langgraph
+      - markitdown
+      - openai
+      - pypandoc
+      - pymupdf
+      - pymupdf4llm
+      - trafilatura
+      - streamlit
+      - PyPDF2
+      - weasyprint
+      - jinja2
+      - mt-940
+      - openpyxl
