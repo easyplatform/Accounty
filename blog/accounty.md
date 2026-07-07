@@ -12,6 +12,8 @@ The goal was not full autonomy. The goal was controlled automation: specialized 
 
 The main lesson so far is simple: useful business automation is not one big AI agent. It is a system of smaller workflows that each do one task well.
 
+The cleaned public reference repository is available on GitHub: [easyplatform/Accounty](https://github.com/easyplatform/Accounty).
+
 ## 2. The MCP Zoo Problem
 
 My first approach was to connect one central agent to a small “zoo” of [MCP servers](https://en.wikipedia.org/wiki/Model_Context_Protocol). Each MCP server could perform part of the workflow, but the central agent still had to decide the process by itself every time.
@@ -111,7 +113,7 @@ In Hermes, skills are part of the agent harness concept. They can be discovered 
 
 ## 8. Accounty Subagents
 
-The concrete Accounty implementation is built as a small set of focused subagents around the Spark API. The important part is not that each one is spectacular on its own. The important part is that each one has a narrow responsibility and a clear interface.
+The concrete Accounty implementation is built as a small set of focused subagents around the Spark API. The public repository shows the API entry point in [`main.py`](../main.py) and the agent workflows under [`src/agent/`](../src/agent/). The important part is not that each one is spectacular on its own. The important part is that each one has a narrow responsibility and a clear interface.
 
 The **FinTS transaction agent** updates the transaction ledger. It is exposed through `POST /fints/update`, fetches recent bank transactions from configured accounts, normalizes them, and stores them without creating duplicates. It does not decide which invoice a payment belongs to. It only makes the bank data available in a structured form.
 
@@ -133,16 +135,16 @@ Subagents do the work. Skills describe how the work should be used.
 
 That distinction became important in the Accounty setup. The invoice creation endpoint can generate PDFs, but the surrounding process is more than one API call. The agent also needs to know when to stop for review, where documents should be archived, how Paperless results should be interpreted, and which follow-up steps are safe only after approval.
 
-For the public repo I keep the skill layer focused on the workflows that are actually part of Accounty:
+For the public repo I keep the skill layer focused on the workflows that are actually part of Accounty. The skills are in the [`skill/`](../skill/) folder:
 
-- **`paperless`** describes how to upload, search, and read archived PDF documents.
-- **`invoice-stream`** describes the incoming-invoice path from PDF intake to Paperless and filesystem archive.
-- **`spark-invoice-create`** describes the direct API call that turns a timesheet PDF into generated invoice drafts.
-- **`timesheet`** describes the full outgoing-invoice workflow, including validation gates before sheet updates, archive steps, or email.
-- **`invoice-management`** describes the invoice register rules: snapshot first, write carefully, regenerate reports, and verify changes.
-- **`fints-paperless-matcher`** describes how bank transactions are matched with archived documents and when manual review is required.
-- **`hook-receiver`** describes the human-in-the-loop mechanism for approvals and missing information.
-- **`stirling-pdf`** describes supporting PDF operations, such as merging an invoice with its timesheet evidence.
+- **[`paperless`](../skill/paperless/SKILL.md)** describes how to upload, search, and read archived PDF documents.
+- **[`invoice-stream`](../skill/invoice_stream/SKILL.md)** describes the incoming-invoice path from PDF intake to Paperless and filesystem archive.
+- **[`spark-invoice-create`](../skill/spark_invoice_create/SKILL.md)** describes the direct API call that turns a timesheet PDF into generated invoice drafts.
+- **[`timesheet`](../skill/timesheet/SKILL.md)** describes the full outgoing-invoice workflow, including validation gates before sheet updates, archive steps, or email.
+- **[`invoice-management`](../skill/invoice_management/SKILL.md)** describes the invoice register rules: snapshot first, write carefully, regenerate reports, and verify changes.
+- **[`fints-paperless-matcher`](../skill/fints_paperless_matcher/SKILL.md)** describes how bank transactions are matched with archived documents and when manual review is required.
+- **[`hook-receiver`](../skill/hook_receiver/SKILL.md)** describes the human-in-the-loop mechanism for approvals and missing information.
+- **[`stirling-pdf`](../skill/stirling_pdf/SKILL.md)** describes supporting PDF operations, such as merging an invoice with its timesheet evidence.
 
 This is the operational knowledge that makes the system reusable. Without skills, the agent has to rediscover the process every time. With skills, the agent can load the relevant procedure and apply the same rules again: upload first, verify, stop before irreversible actions, preserve evidence, and keep humans in control where the workflow needs judgment.
 
@@ -152,7 +154,7 @@ The skills in the repo are intentionally sanitized for publication. They describ
 
 The open-source value of Accounty is the pattern, not my private accounting data.
 
-The repository can show how the pieces fit together: a small FastAPI layer, focused agent workflows, Paperless integration, invoice generation, transaction synchronization, matching logic, and Hermes skills that describe the operating procedures around those actions.
+The [GitHub repository](https://github.com/easyplatform/Accounty) can show how the pieces fit together: a small FastAPI layer, focused agent workflows, Paperless integration, invoice generation, transaction synchronization, matching logic, and Hermes skills that describe the operating procedures around those actions.
 
 The parts that should be public are the reusable interfaces and examples: endpoint shapes, agent responsibilities, skill templates, permission boundaries, and the distinction between subagents and skills. Deployment-specific details belong in environment variables or private configuration, not in the repo.
 

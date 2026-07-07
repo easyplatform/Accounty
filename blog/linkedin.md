@@ -47,7 +47,7 @@ That is a stronger foundation than blindly wiring tools together and hoping the 
 
 ---
 
-TODO before publishing:
+Links:
 
-- Add GitHub repository link once uploaded.
-- Add link to the main blog post.
+- GitHub repository: https://github.com/easyplatform/Accounty
+- Main blog post: https://github.com/easyplatform/Accounty/blob/main/blog/accounty.md
